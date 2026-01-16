@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trade Strategia</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #000000;
+            color: #FFFFFF;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .back-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: #FFFFFF;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 107, 53, 0.2);
+            border-color: #FF6B35;
+        }
+
+        h1 {
+            font-size: 32px;
+        }
+
+        .form-section {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 40px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        input[type="number"],
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            color: #FFFFFF;
+            font-size: 16px;
+        }
+
+        input[type="number"]:focus,
+        input[type="text"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #FF6B35;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            color: #FFFFFF;
+            font-size: 16px;
+            font-family: Arial, sans-serif;
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 20px;
+            margin-top: 10px;
+        }
+
+        .radio-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .radio-option input[type="radio"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .screenshot-area {
+            width: 100%;
+            min-height: 200px;
+            border: 2px dashed rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .screenshot-area:hover {
+            border-color: #FF6B35;
+            background: rgba(255, 107, 53, 0.1);
+        }
+
+        .screenshot-area.has-images {
+            min-height: auto;
+            padding: 10px;
+            flex-direction: row;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .screenshot-area img {
+            max-width: 200px;
+            max-height: 200px;
+            border-radius: 8px;
+            object-fit: cover;
+        }
+
+        .screenshot-item {
+            position: relative;
+            display: inline-block;
+        }
+
+        .remove-screenshot {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: rgba(248, 113, 113, 0.9);
+            color: #FFFFFF;
+            border: none;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .remove-screenshot:hover {
+            background: rgba(248, 113, 113, 1);
+        }
+
+        .screenshot-paste-hint {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        .btn {
+            background: #FF6B35;
+            color: #FFFFFF;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+        }
+
+        .btn:hover {
+            background: #ff8555;
+            transform: translateY(-2px);
+        }
+
+        .trades-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .trades-table thead {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .trades-table th {
+            padding: 15px;
+            text-align: left;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .trades-table td {
+            padding: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .trades-table tbody tr {
+            cursor: pointer;
+        }
+
+        .trades-table tbody tr:hover {
+            background: rgba(255, 107, 53, 0.1);
+        }
+
+        .screenshot-thumb {
+            max-width: 150px;
+            max-height: 100px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .badge-tp {
+            background: rgba(74, 222, 128, 0.2);
+            color: #4ade80;
+        }
+
+        .badge-sl {
+            background: rgba(248, 113, 113, 0.2);
+            color: #f87171;
+        }
+
+        .badge-long {
+            background: rgba(59, 130, 246, 0.2);
+            color: #3b82f6;
+        }
+
+        .badge-short {
+            background: rgba(168, 85, 247, 0.2);
+            color: #a855f7;
+        }
+
+        .delete-btn {
+            background: rgba(248, 113, 113, 0.2);
+            color: #f87171;
+            border: 1px solid rgba(248, 113, 113, 0.4);
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .delete-btn:hover {
+            background: rgba(248, 113, 113, 0.3);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            max-width: 90%;
+            max-height: 90%;
+        }
+
+        .modal-content img {
+            max-width: 100%;
+            max-height: 90vh;
+            border-radius: 8px;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: #FFFFFF;
+            font-size: 32px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        .close-modal:hover {
+            background: rgba(255, 107, 53, 0.3);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: rgba(255, 255, 255, 0.5);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="dashboard.html" class="back-btn">← Torna alle Strategie</a>
+            <h1 id="strategyTitle">Strategia</h1>
+        </div>
+
+        <div class="form-section">
+            <form id="tradeForm">
+                <div class="form-group">
+                    <label for="screenshot">Screenshot Esecuzione</label>
+                    <div class="screenshot-area" id="screenshotArea">
+                        <div class="screenshot-paste-hint">Clicca qui e incolla screenshot (Ctrl+V / Cmd+V) o seleziona file multipli</div>
+                    </div>
+                    <input type="file" id="screenshotFile" accept="image/*" multiple style="display: none;">
+                </div>
+
+                <div class="form-group">
+                    <label>Tipo Trade</label>
+                    <div class="radio-group">
+                        <div class="radio-option">
+                            <input type="radio" id="tradeLong" name="tradeType" value="Long" required>
+                            <label for="tradeLong" style="margin: 0; font-weight: normal;">Long</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" id="tradeShort" name="tradeType" value="Short" required>
+                            <label for="tradeShort" style="margin: 0; font-weight: normal;">Short</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="currencyPair">Nome Cambio</label>
+                    <input type="text" id="currencyPair" placeholder="Es: EUR/USD, BTC/USD" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Risultato</label>
+                    <div class="radio-group">
+                        <div class="radio-option">
+                            <input type="radio" id="resultTP" name="result" value="TP" required>
+                            <label for="resultTP" style="margin: 0; font-weight: normal;">Take Profit (TP)</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" id="resultSL" name="result" value="SL" required>
+                            <label for="resultSL" style="margin: 0; font-weight: normal;">Stop Loss (SL)</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="rr">RR Totale</label>
+                    <input type="number" id="rr" step="0.01" placeholder="Es: 2.5" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="reason">Motivo Esecuzione</label>
+                    <textarea id="reason" placeholder="Descrivi il motivo dell'esecuzione del trade..."></textarea>
+                </div>
+
+                <button type="submit" class="btn">Salva Trade</button>
+            </form>
+        </div>
+
+        <div class="form-section">
+            <h2 style="margin-bottom: 20px; font-size: 24px;">Trades</h2>
+            <table class="trades-table">
+                <thead>
+                    <tr>
+                        <th>Data</th>
+                        <th>Cambio</th>
+                        <th>Tipo</th>
+                        <th>Risultato</th>
+                        <th>RR</th>
+                        <th>Azioni</th>
+                    </tr>
+                </thead>
+                <tbody id="tradesTableBody">
+                    <tr>
+                        <td colspan="6" class="empty-state">Nessun trade salvato</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="modal" id="imageModal">
+        <button class="close-modal" id="closeModal">&times;</button>
+        <div class="modal-content">
+            <img id="modalImage" src="" alt="Screenshot">
+        </div>
+    </div>
+
+    <script>
+        // Ottieni nome strategia dall'URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const strategyName = urlParams.get('name');
+
+        if (!strategyName) {
+            window.location.href = 'dashboard.html';
+        }
+
+        document.getElementById('strategyTitle').textContent = strategyName;
+
+        let screenshotData = [];
+
+        // Gestione incolla screenshot
+        const screenshotArea = document.getElementById('screenshotArea');
+        const screenshotFile = document.getElementById('screenshotFile');
+
+        screenshotArea.addEventListener('click', (e) => {
+            // Non aprire il file picker se clicchi su un'immagine o sul pulsante rimuovi
+            if (e.target.tagName !== 'IMG' && e.target.className !== 'remove-screenshot') {
+                screenshotFile.click();
+            }
+        });
+
+        screenshotArea.addEventListener('paste', (e) => {
+            e.preventDefault();
+            const items = e.clipboardData.items;
+            
+            for (let i = 0; i < items.length; i++) {
+                if (items[i].type.indexOf('image') !== -1) {
+                    const blob = items[i].getAsFile();
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        screenshotData.push(event.target.result);
+                        displayScreenshots();
+                    };
+                    reader.readAsDataURL(blob);
+                    break;
+                }
+            }
+        });
+
+        screenshotFile.addEventListener('change', (e) => {
+            const files = Array.from(e.target.files);
+            files.forEach(file => {
+                if (file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        screenshotData.push(event.target.result);
+                        displayScreenshots();
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+            // Reset input per permettere di selezionare lo stesso file di nuovo
+            e.target.value = '';
+        });
+
+        function displayScreenshots() {
+            if (screenshotData.length === 0) {
+                screenshotArea.innerHTML = '<div class="screenshot-paste-hint">Clicca qui e incolla lo screenshot (Ctrl+V / Cmd+V) o seleziona file</div>';
+                screenshotArea.classList.remove('has-images');
+                return;
+            }
+
+            screenshotArea.classList.add('has-images');
+            screenshotArea.innerHTML = screenshotData.map((data, index) => `
+                <div class="screenshot-item">
+                    <img src="${data}" alt="Screenshot ${index + 1}">
+                    <button class="remove-screenshot" onclick="removeScreenshot(${index})" title="Rimuovi">×</button>
+                </div>
+            `).join('');
+        }
+
+        function removeScreenshot(index) {
+            screenshotData.splice(index, 1);
+            displayScreenshots();
+        }
+
+        // Esponi la funzione globalmente
+        window.removeScreenshot = removeScreenshot;
+
+        // Carica trades della strategia
+        function loadTrades() {
+            const trades = JSON.parse(localStorage.getItem('trades') || '[]');
+            const strategyTrades = trades.filter(t => t.strategy === strategyName);
+            const tbody = document.getElementById('tradesTableBody');
+            
+            if (strategyTrades.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="empty-state">Nessun trade salvato</td></tr>';
+                return;
+            }
+
+            // Ordina per data (più recenti prima)
+            strategyTrades.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            tbody.innerHTML = strategyTrades.map((trade, index) => {
+                const date = new Date(trade.date).toLocaleDateString('it-IT', {
+                    day: '2-digit',
+                    month: '2-digit',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+
+                // Trova l'indice originale nel localStorage
+                const allTrades = JSON.parse(localStorage.getItem('trades') || '[]');
+                const originalIndex = allTrades.findIndex(t => 
+                    t.strategy === trade.strategy && 
+                    t.date === trade.date &&
+                    t.rr === trade.rr &&
+                    (t.tradeType || 'Long') === (trade.tradeType || 'Long')
+                );
+
+                const tradeType = trade.tradeType || 'Long';
+                const currencyPair = trade.currencyPair || '-';
+
+                return `
+                    <tr onclick="openTradeDetail(${originalIndex})" style="cursor: pointer;">
+                        <td>${date}</td>
+                        <td><strong>${currencyPair}</strong></td>
+                        <td>
+                            <span class="badge ${tradeType === 'Long' ? 'badge-long' : 'badge-short'}">
+                                ${tradeType}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge ${trade.result === 'TP' ? 'badge-tp' : 'badge-sl'}">
+                                ${trade.result}
+                            </span>
+                        </td>
+                        <td>${trade.rr}</td>
+                        <td>
+                            <button class="delete-btn" onclick="event.stopPropagation(); deleteTrade(${originalIndex})">Elimina</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Salva trade
+        document.getElementById('tradeForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const trade = {
+                date: new Date().toISOString(),
+                strategy: strategyName,
+                screenshot: screenshotData,
+                tradeType: document.querySelector('input[name="tradeType"]:checked').value,
+                currencyPair: document.getElementById('currencyPair').value.trim(),
+                result: document.querySelector('input[name="result"]:checked').value,
+                rr: parseFloat(document.getElementById('rr').value),
+                reason: document.getElementById('reason').value.trim()
+            };
+
+            const trades = JSON.parse(localStorage.getItem('trades') || '[]');
+            trades.push(trade);
+            localStorage.setItem('trades', JSON.stringify(trades));
+
+            // Reset form
+            document.getElementById('tradeForm').reset();
+            screenshotData = [];
+            displayScreenshots();
+
+            loadTrades();
+        });
+
+        // Apri pagina dettaglio trade
+        function openTradeDetail(index) {
+            window.location.href = `trade-detail.html?index=${index}`;
+        }
+
+        // Esponi la funzione globalmente
+        window.openTradeDetail = openTradeDetail;
+
+        // Elimina trade
+        function deleteTrade(index) {
+            if (confirm('Sei sicuro di voler eliminare questo trade?')) {
+                const trades = JSON.parse(localStorage.getItem('trades') || '[]');
+                trades.splice(index, 1);
+                localStorage.setItem('trades', JSON.stringify(trades));
+                loadTrades();
+            }
+        }
+
+        // Modal immagine
+        function openModal(imageSrc) {
+            document.getElementById('modalImage').src = imageSrc;
+            document.getElementById('imageModal').classList.add('active');
+        }
+
+        document.getElementById('closeModal').addEventListener('click', () => {
+            document.getElementById('imageModal').classList.remove('active');
+        });
+
+        document.getElementById('imageModal').addEventListener('click', (e) => {
+            if (e.target.id === 'imageModal') {
+                document.getElementById('imageModal').classList.remove('active');
+            }
+        });
+
+        // Inizializzazione
+        loadTrades();
+    </script>
+</body>
+</html>

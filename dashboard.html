@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestionale Trades</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #000000;
+            color: #FFFFFF;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 40px;
+            font-size: 32px;
+        }
+
+        .add-strategy-section {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 40px;
+        }
+
+        .add-strategy-form {
+            display: flex;
+            gap: 15px;
+        }
+
+        .add-strategy-form input {
+            flex: 1;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            color: #FFFFFF;
+            font-size: 16px;
+        }
+
+        .add-strategy-form input:focus {
+            outline: none;
+            border-color: #FF6B35;
+        }
+
+        .add-strategy-form button {
+            background: #FF6B35;
+            color: #FFFFFF;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .add-strategy-form button:hover {
+            background: #ff8555;
+            transform: translateY(-2px);
+        }
+
+        .strategies-list {
+            display: grid;
+            gap: 20px;
+        }
+
+        .strategy-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .strategy-card:hover {
+            border-color: #FF6B35;
+            transform: translateY(-3px);
+            background: rgba(255, 107, 53, 0.1);
+        }
+
+        .strategy-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .strategy-name {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .delete-strategy-btn {
+            background: rgba(248, 113, 113, 0.2);
+            color: #f87171;
+            border: 1px solid rgba(248, 113, 113, 0.4);
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s;
+        }
+
+        .delete-strategy-btn:hover {
+            background: rgba(248, 113, 113, 0.3);
+        }
+
+        .strategy-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+        }
+
+        .stat-value.profit {
+            color: #4ade80;
+        }
+
+        .stat-value.unprofit {
+            color: #f87171;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .stat-value.win {
+            color: #4ade80;
+        }
+
+        .stat-value.loss {
+            color: #f87171;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: rgba(255, 255, 255, 0.5);
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+        }
+
+        .export-import-section {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 40px;
+        }
+
+        .export-import-buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn-export,
+        .btn-import {
+            flex: 1;
+            min-width: 200px;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+        }
+
+        .btn-export {
+            background: #4ade80;
+            color: #000000;
+        }
+
+        .btn-export:hover {
+            background: #22c55e;
+            transform: translateY(-2px);
+        }
+
+        .btn-import {
+            background: #3b82f6;
+            color: #FFFFFF;
+        }
+
+        .btn-import:hover {
+            background: #2563eb;
+            transform: translateY(-2px);
+        }
+
+        .import-input {
+            display: none;
+        }
+
+        .share-info {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 8px;
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.8);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Gestionale Trades</h1>
+
+        <div class="add-strategy-section">
+            <form class="add-strategy-form" id="addStrategyForm">
+                <input type="text" id="newStrategyName" placeholder="Nome nuova strategia" required>
+                <button type="submit">Aggiungi Strategia</button>
+            </form>
+        </div>
+
+        <div class="export-import-section">
+            <h2 style="margin-bottom: 20px; font-size: 20px;">Condivisione Dati</h2>
+            <div class="export-import-buttons">
+                <button class="btn-export" onclick="exportData()">📥 Esporta Dati</button>
+                <button class="btn-import" onclick="document.getElementById('importFile').click()">📤 Importa Dati</button>
+                <input type="file" id="importFile" class="import-input" accept=".json" onchange="importData(event)">
+            </div>
+            <div class="share-info">
+                <strong>Come condividere:</strong><br>
+                1. Esporta i dati usando il pulsante "Esporta Dati"<br>
+                2. Invia il file JSON alla persona<br>
+                3. L'altra persona deve importare il file usando "Importa Dati"<br>
+                <strong>Nota:</strong> L'importazione sostituirà tutti i dati esistenti.
+            </div>
+        </div>
+
+        <div class="strategies-list" id="strategiesList">
+            <div class="empty-state">Nessuna strategia creata. Aggiungi una strategia per iniziare.</div>
+        </div>
+    </div>
+
+    <script>
+        // Carica strategie
+        function loadStrategies() {
+            const strategies = JSON.parse(localStorage.getItem('strategies') || '[]');
+            const trades = JSON.parse(localStorage.getItem('trades') || '[]');
+            const listContainer = document.getElementById('strategiesList');
+
+            if (strategies.length === 0) {
+                listContainer.innerHTML = '<div class="empty-state">Nessuna strategia creata. Aggiungi una strategia per iniziare.</div>';
+                return;
+            }
+
+            listContainer.innerHTML = strategies.map((strategy, index) => {
+                // Calcola statistiche per questa strategia
+                const strategyTrades = trades.filter(t => t.strategy === strategy.name);
+                const totalTrades = strategyTrades.length;
+                const tpTrades = strategyTrades.filter(t => t.result === 'TP');
+                
+                // Winrate medio
+                const winrate = totalTrades > 0 ? ((tpTrades.length / totalTrades) * 100).toFixed(1) : 0;
+                
+                // RR Medio (calcolato su tutti i trade)
+                const avgRR = totalTrades > 0 
+                    ? (strategyTrades.reduce((sum, t) => sum + parseFloat(t.rr || 0), 0) / totalTrades).toFixed(2)
+                    : '0.00';
+
+                return `
+                    <div class="strategy-card" onclick="openStrategy('${strategy.name}')">
+                        <div class="strategy-header">
+                            <div class="strategy-name">${strategy.name}</div>
+                            <button class="delete-strategy-btn" onclick="event.stopPropagation(); deleteStrategy('${strategy.name}')">Elimina</button>
+                        </div>
+                        <div class="strategy-stats">
+                            <div class="stat-item">
+                                <div class="stat-label">Winrate Medio</div>
+                                <div class="stat-value ${parseFloat(winrate) >= 50 ? 'win' : 'loss'}">${winrate}%</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-label">RR Medio</div>
+                                <div class="stat-value">${avgRR}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Aggiungi strategia
+        document.getElementById('addStrategyForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const strategyName = document.getElementById('newStrategyName').value.trim();
+            
+            if (!strategyName) return;
+
+            const strategies = JSON.parse(localStorage.getItem('strategies') || '[]');
+            
+            // Verifica se esiste già
+            if (strategies.some(s => s.name === strategyName)) {
+                alert('Questa strategia esiste già!');
+                return;
+            }
+
+            strategies.push({
+                name: strategyName,
+                createdAt: new Date().toISOString()
+            });
+
+            localStorage.setItem('strategies', JSON.stringify(strategies));
+            document.getElementById('newStrategyName').value = '';
+            loadStrategies();
+        });
+
+        // Apri pagina strategia
+        function openStrategy(strategyName) {
+            window.location.href = `strategy.html?name=${encodeURIComponent(strategyName)}`;
+        }
+
+        // Elimina strategia
+        function deleteStrategy(strategyName) {
+            if (confirm(`Sei sicuro di voler eliminare la strategia "${strategyName}"? Tutti i trade associati verranno eliminati.`)) {
+                const strategies = JSON.parse(localStorage.getItem('strategies') || '[]');
+                const trades = JSON.parse(localStorage.getItem('trades') || '[]');
+
+                // Rimuovi strategia
+                const filteredStrategies = strategies.filter(s => s.name !== strategyName);
+                localStorage.setItem('strategies', JSON.stringify(filteredStrategies));
+
+                // Rimuovi tutti i trade della strategia
+                const filteredTrades = trades.filter(t => t.strategy !== strategyName);
+                localStorage.setItem('trades', JSON.stringify(filteredTrades));
+
+                loadStrategies();
+            }
+        }
+
+        // Export dati
+        function exportData() {
+            const strategies = JSON.parse(localStorage.getItem('strategies') || '[]');
+            const trades = JSON.parse(localStorage.getItem('trades') || '[]');
+            
+            const data = {
+                strategies: strategies,
+                trades: trades,
+                exportDate: new Date().toISOString()
+            };
+            
+            const json = JSON.stringify(data, null, 2);
+            const blob = new Blob([json], { type: 'application/json' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `gestionale-trades-${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            window.URL.revokeObjectURL(url);
+            
+            alert('Dati esportati con successo!');
+        }
+
+        // Import dati
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            if (!confirm('ATTENZIONE: L\'importazione sostituirà tutti i dati esistenti. Continuare?')) {
+                event.target.value = '';
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    
+                    if (data.strategies && Array.isArray(data.strategies)) {
+                        localStorage.setItem('strategies', JSON.stringify(data.strategies));
+                    }
+                    
+                    if (data.trades && Array.isArray(data.trades)) {
+                        localStorage.setItem('trades', JSON.stringify(data.trades));
+                    }
+                    
+                    alert('Dati importati con successo!');
+                    loadStrategies();
+                } catch (error) {
+                    alert('Errore durante l\'importazione: ' + error.message);
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        // Inizializzazione
+        loadStrategies();
+    </script>
+</body>
+</html>
